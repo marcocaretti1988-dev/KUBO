@@ -172,17 +172,35 @@ h1 .r .hy{color:#fff;text-shadow:0 0 22px #ff5a1f66}
 .b-or{background:var(--or);color:#fff}.b-cy{background:var(--cy);color:#033}.b-dk{background:#2b2142;color:#fff}
 .how{text-align:left;font-size:16px;color:#e8e0f7;display:grid;gap:8px;width:100%}
 .how b{color:var(--cy)}
+
+/* --- adattamento allo schermo (GamePix: 800x450, small, mobile) --- */
+#menu.screen{overflow:hidden;padding:0;justify-content:center;align-items:center;touch-action:none}
+#menu .wrap{width:360px;max-width:none;flex:none;transform-origin:50% 50%;padding:10px 0;display:flex;flex-direction:column;align-items:center}
+#menu .colA,#menu .colB{width:360px;display:flex;flex-direction:column;align-items:center}
+#menu .wrap.land{flex-direction:row;width:780px;gap:60px;align-items:center}
+#menu h1{font-size:76px}
+#menu .cubewrap{height:130px;margin:4px 0 2px}#menu #mcube{width:150px;height:130px}
+#menu .tag{font-size:23px;margin-bottom:12px}
+#menu #vcv{height:150px}
+#menu .vil{width:100%;margin-bottom:12px}
+#menu #wbox{width:300px}
+#menu #dots{margin:10px 0 4px}
+#menu .row.bottom{margin:8px 0 0}
+.ov .card{max-height:none;overflow:visible;transform-origin:50% 50%;flex:none}
+.skins{max-height:300px;touch-action:pan-y;overscroll-behavior:contain}
+.story .sbox{max-height:none;overflow:visible;transform-origin:50% 50%;flex:none}
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
 
 <div id="cheat" class="cheat"></div>
-<section id="menu" class="screen on"><div class="wrap">
+<section id="menu" class="screen on"><div class="wrap"><div class="colA">
   <h1 id="title" aria-label="Kubo Run"></h1>
   <div class="cubewrap"><span class="hx" id="cx" style="--fx:125vw;--d:1.15s"><span class="hy" id="cy"><canvas id="mcube" width="300" height="260"></canvas></span></span></div>
   <p class="tag"><span class="w c1" style="--i:0">Run,</span> <span class="w c2" style="--i:1">jump,</span> <span class="w c3" style="--i:2">hook,</span> <span class="w" style="--i:3">enter</span> <span class="w" style="--i:4">the</span> <span class="w c4" style="--i:5">portal</span></p>
   <div class="vil"><div id="vhead" class="vhead"></div><canvas id="vcv"></canvas></div>
+  </div><div class="colB">
   <div class="sel"><span>SELECT WORLD</span><span id="wcount">1/22</span></div>
   <div class="car">
     <button class="arr l" id="prev" aria-label="Previous world">‹</button>
@@ -199,7 +217,7 @@ h1 .r .hy{color:#fff;text-shadow:0 0 22px #ff5a1f66}
     <button class="pill cineb" id="cineb">🎬 STORY</button>
     <button class="pill shop" id="shopb">◆ <span id="gemtxt">0</span> · SKIN</button>
   </div>
-</div></section>
+</div></div></section>
 
 <div id="hud">
   <div id="bar"><i></i></div>
@@ -275,6 +293,12 @@ const GPX={loaded:false,started:false,sdkP:false,hidP:false,
  happy(t){try{if(this.ok()&&this.loaded)GamePix.happyMoment(t)}catch(e){}},
  sad(t){try{if(this.ok()&&this.loaded)GamePix.sadMoment(t)}catch(e){}}};
 document.addEventListener("visibilitychange",()=>{GPX.hidP=document.hidden;GPX.apply()});
+let MS=1;
+function fitEl(el,maxS,pad){if(!el)return 1;el.style.transform="none";const w=el.offsetWidth,h=el.offsetHeight;if(!w||!h)return 1;
+  const s=Math.min(maxS,(innerWidth-pad)/w,(innerHeight-pad)/h);el.style.transform=Math.abs(s-1)<.002?"":`scale(${s})`;return s}
+function fitAll(){const m=$("menu");if(m&&m.classList.contains("on")){const w=m.querySelector(".wrap");w.classList.toggle("land",innerWidth>innerHeight*1.1);MS=fitEl(w,1.4,12);if(typeof vilSize==="function")vilSize()}
+  document.querySelectorAll(".ov.on .card").forEach(c=>fitEl(c,1,24));const sb=document.querySelector(".story.on .sbox");if(sb)fitEl(sb,1,20)}
+addEventListener("resize",()=>setTimeout(fitAll,30));setInterval(fitAll,400);
 const W=360,WALL=20,PPM=10,GRAV=1500,JUMP=610,SPEED=160,RANGE=270;
 const THEMES=[
 ["Crystals","💎","#1c1036","#0b0716","#7c4dff","#b79cff","#2ee6c5","Shining crystals and stalactites. Wide platforms to learn on."],
@@ -1160,10 +1184,10 @@ const VIL={x:0,v:0,down:null,drag:false,bub:null,c:null,w:0,h:0,d:1,target:null}
 const VW=200+N*100,houseX=k=>230+k*100;
 function vilInit(){const cv=$("vcv");VIL.c=cv.getContext("2d");vilSize();addEventListener("resize",vilSize);
   cv.addEventListener("pointerdown",e=>{VIL.down={x:e.clientX,y:e.clientY,vx:VIL.x,t:performance.now(),lx:e.clientX};VIL.drag=false;VIL.v=0;VIL.target=null});
-  cv.addEventListener("pointermove",e=>{const d=VIL.down;if(!d)return;const dx=e.clientX-d.x;if(!VIL.drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-d.y)){VIL.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}if(VIL.drag){VIL.x=d.vx-dx;VIL.v=-(e.clientX-d.lx);d.lx=e.clientX;e.preventDefault()}});
-  const up=e=>{const d=VIL.down;VIL.down=null;if(!d)return;if(!VIL.drag){const r=cv.getBoundingClientRect();vilTap(e.clientX-r.left+VIL.x,e.clientY-r.top)}VIL.drag=false};
+  cv.addEventListener("pointermove",e=>{const d=VIL.down;if(!d)return;const dx=(e.clientX-d.x)/MS;if(!VIL.drag&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(e.clientY-d.y)){VIL.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}if(VIL.drag){VIL.x=d.vx-dx;VIL.v=-(e.clientX-d.lx)/MS;d.lx=e.clientX;e.preventDefault()}});
+  const up=e=>{const d=VIL.down;VIL.down=null;if(!d)return;if(!VIL.drag){const r=cv.getBoundingClientRect();vilTap((e.clientX-r.left)/MS+VIL.x,(e.clientY-r.top)/MS)}VIL.drag=false};
   cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",()=>{VIL.down=null;VIL.drag=false})}
-function vilSize(){const cv=$("vcv"),r=cv.getBoundingClientRect();VIL.d=Math.min(2,devicePixelRatio||1);VIL.w=r.width;VIL.h=r.height;cv.width=Math.max(1,r.width*VIL.d);cv.height=Math.max(1,r.height*VIL.d)}
+function vilSize(){const cv=$("vcv"),rw=cv.offsetWidth,rh=cv.offsetHeight;if(!rw)return;VIL.d=Math.min(3,(devicePixelRatio||1)*MS);if(VIL.w===rw&&VIL.h===rh&&VIL.dd===VIL.d)return;VIL.dd=VIL.d;VIL.w=rw;VIL.h=rh;cv.width=Math.max(1,rw*VIL.d);cv.height=Math.max(1,rh*VIL.d)}
 function vilPos(k,t){if(k==="nonno")return{x:95,y:VIL.h*.78};const hx=houseX(k);return{x:hx+Math.sin(t*.5+k*1.7)*32,y:VIL.h*.83}}
 function vilTap(x,y){const t=performance.now()/1000;let best=null,bd=30;
   const cand=["nonno",...FR.map((f,k)=>k).filter(k=>save.fr[k])];for(const k of cand){const p=vilPos(k,t);const d=Math.hypot(p.x-x,p.y-12-y);if(d<bd){bd=d;best=k}}
@@ -1222,7 +1246,7 @@ const CW=900,cl=x=>Math.max(0,Math.min(1,x));
 const CAPS=[[0,"Once upon a time there was Cubeland, the most colorful village in the world…"],[4.2,"Here lived Kubo, the kindest cube of all."],[7.5,"But one night a cloud as black as ink arrived…"],[12.8,"The Shadow King stole all the village's colors…"],[16.6,"…kidnapped the villagers and hid them beyond the magic portals!"],[20.2,"Only Kubo and Grandpa Grey were left."],[26,""]];
 const CBUB=[[10.4,13,"ombra","SHADOW KING","HA HA HA! Your colors are MINE now!"],[20.8,23.2,"nonno","GRANDPA GREY","Kubo… you're the only one left. Save them!"],[23.4,26,"kubo","KUBO","I'll save them all, Grandpa! I promise!"]];
 const CEND=28.6;
-function cineSize(){const cv=$("ccv"),d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;CINE.d=d;CINE.s=innerWidth/360;CINE.W=360;CINE.H=innerHeight/CINE.s;CINE.c=cv.getContext("2d")}
+function cineSize(){const cv=$("ccv"),d=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*d;cv.height=innerHeight*d;CINE.d=d;CINE.s=Math.min(innerWidth/360,innerHeight/560);CINE.ox=(innerWidth/CINE.s-360)/2;CINE.W=360;CINE.H=innerHeight/CINE.s;CINE.c=cv.getContext("2d")}
 addEventListener("resize",()=>{if(CINE.on)cineSize()});
 function playCine(done){CINE.on=true;CINE.done=done||null;CINE.t0=performance.now();CINE.ev=new Set();CINE.capI=-1;CINE.flash=0;state="cine";
   $("ccap").textContent="";$("cine").classList.add("on");$("menu").classList.remove("on");document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"));cineSize();
@@ -1245,7 +1269,7 @@ function drawCine(){const t=(performance.now()-CINE.t0)/1000;if(t>CEND){endCine(
   ev(23.4,"m4",()=>musStart(0));ev(23.7,"jump",()=>SFX.jump());ev(26.2,"title",()=>SFX.win());
   let ci=0;for(let k=0;k<CAPS.length;k++)if(t>=CAPS[k][0])ci=k;if(ci!==CINE.capI){CINE.capI=ci;const el=$("ccap");el.textContent=CAPS[ci][1];el.classList.remove("new");void el.offsetWidth;el.classList.add("new")}
   const dark=cl((t-7)/3),gray=cl((t-12.8)/4),dawn=cl((t-23.4)/2.5)*.5,cam=Math.min(CW/2-W/2,(t/7)*(CW/2-W/2));
-  c.setTransform(CINE.s*CINE.d,0,0,CINE.s*CINE.d,0,0);c.save();
+  c.setTransform(1,0,0,1,0,0);c.fillStyle="#000";c.fillRect(0,0,c.canvas.width,c.canvas.height);c.setTransform(CINE.s*CINE.d,0,0,CINE.s*CINE.d,CINE.s*CINE.d*CINE.ox,0);c.save();c.beginPath();c.rect(0,0,360,CINE.H);c.clip();
   const sh=(t>10.4&&t<11.4)||(t>12.8&&t<16.6)?2.2:0;if(sh)c.translate((Math.random()-.5)*sh*2,(Math.random()-.5)*sh*2);
   // cielo
   const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,mix(mix(mix("#4dabf7","#120c1e",dark),"#26262e",gray*.5),"#ff9f6b",dawn*.4));g.addColorStop(1,mix(mix(mix("#ffe8cc","#2a1a3a",dark),"#3a3a44",gray*.5),"#ffd8a8",dawn*.5));c.fillStyle=g;c.fillRect(-10,-10,W+20,H+20);
@@ -1294,8 +1318,8 @@ function drawCine(){const t=(performance.now()-CINE.t0)/1000;if(t>CEND){endCine(
 }
 // ---------- game ----------
 const cv=$("game"),c=cv.getContext("2d");
-let DPR=1,SC=1,VH=700;
-function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;SC=innerWidth/W;VH=innerHeight/SC}
+let DPR=1,SC=1,VH=700,OX=0;
+function resize(){DPR=Math.min(2,window.devicePixelRatio||1);cv.width=innerWidth*DPR;cv.height=innerHeight*DPR;SC=Math.min(innerWidth/W,innerHeight/560);VH=innerHeight/SC;OX=(innerWidth/SC-W)/2}
 addEventListener("resize",resize);resize();
 const goalOf=i=>220+i*15;
 const HAZ=["SLIME","LAVA","ICY WATER","SWAMP","SAND","TIDE","STORM","SPORES","FOG","SYRUP","OIL","MUD","PETALS","DARKNESS","SLIME","LAVA","FROST","SAND","GLITCH","COLOR","WATER","SHADOW"];
@@ -1380,7 +1404,7 @@ $("fromcp").onclick=()=>GPX.brk(()=>start(G.i,true));$("restart").onclick=()=>GP
 const inp={x:0,jumpQ:false,keyHook:false};const keys={};const T=new Map();
 addEventListener("keydown",e=>{if(e.repeat)return;keys[e.code]=1;if(["Space","ArrowUp","KeyW"].includes(e.code)){inp.jumpQ=true;e.preventDefault()}if(["KeyX","ShiftLeft","ShiftRight","KeyK"].includes(e.code))inp.keyHook=true});
 addEventListener("keyup",e=>{keys[e.code]=0;if(["KeyX","ShiftLeft","ShiftRight","KeyK"].includes(e.code))inp.keyHook=false});
-const lp=e=>({x:e.clientX/SC,y:e.clientY/SC});
+const lp=e=>({x:e.clientX/SC-OX,y:e.clientY/SC});
 function updX(){let v=0;for(const o of T.values())if(o.m==="move")v=Math.max(-1,Math.min(1,(o.x-o.ax)/30));inp.x=v}
 cv.addEventListener("pointerdown",e=>{if(state!=="play")return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const q=lp(e);T.set(e.pointerId,{x0:q.x,y0:q.y,x:q.x,y:q.y,ax:q.x,t0:performance.now(),m:"?"})});
 cv.addEventListener("pointermove",e=>{const o=T.get(e.pointerId);if(!o)return;const q=lp(e);o.x=q.x;o.y=q.y;
@@ -1588,9 +1612,12 @@ function win(){GPX.happy("level_complete");SFX.win();endRun();const i=G.i;save.s
     story(i,pages,()=>{$("winm").textContent=`${goalOf(i)}m / ${goalOf(i)}m`;$("winx").textContent=`${FR[i].n} is safe! · ◆ +${G.runGems} · best combo x${G.bestCombo}`;$("winst").textContent=[0,1,2].map(k=>save.st[i][k]?"★":"☆").join("");$("wino").innerHTML=objHTML(i);$("nextl").style.display=i+1<N?"":"none";$("ovWin").classList.add("on");state="win"},"CONTINUE",objHTML(i))},600)}
 // ---------- render ----------
 const sy=y=>VH-(y-G.cam);
-function render(){
+function render(){c.setTransform(1,0,0,1,0,0);if(OX>0.5){const th=G.th,g=c.createLinearGradient(0,0,0,cv.height);g.addColorStop(0,mix(th[2],"#000000",.55));g.addColorStop(1,mix(th[3],"#000000",.6));c.fillStyle=g;c.fillRect(0,0,cv.width,cv.height)}
+  c.save();c.beginPath();c.rect(DPR*SC*OX,0,DPR*SC*W,cv.height);c.clip();render0();c.restore();
+  if(OX>0.5){c.setTransform(1,0,0,1,0,0);c.fillStyle="rgba(255,255,255,.08)";c.fillRect(DPR*SC*OX-2,0,2,cv.height);c.fillRect(DPR*SC*(OX+W),0,2,cv.height)}}
+function render0(){
   const th=G.th,p=G.pl,pw=p.pw,sk=curSkin(G.t);
-  c.setTransform(DPR*SC,0,0,DPR*SC,0,0);
+  c.setTransform(DPR*SC,0,0,DPR*SC,DPR*SC*OX,0);
   if(G.shake>0)c.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
   const art=G.art,stl=G.st,adt=Math.max(0,Math.min(.05,G.t-(G.lt??G.t)));G.lt=G.t;const dc=G.cam-(G.lc??G.cam);G.lc=G.cam;
   if(stl.sc==="storm"){if(state==="play"&&Math.random()<adt*.22){G.flash=1;snd(70,.6,"sawtooth",.04,-30)}G.flash=Math.max(0,G.flash-adt*2.5)}
@@ -1713,7 +1740,7 @@ function loop(now){if(GPX.paused){last=now;requestAnimationFrame(loop);return}co
   if(state==="menu"){drawWorld(t);drawMenuCube(t);drawVillage(t);if(G){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height)}}
   else{if(state==="play")update(dt);if(G)render()}
   storyDraw(t);requestAnimationFrame(loop)}
-vilInit();menuInfo();intro();requestAnimationFrame(loop);GPX.init();
+vilInit();menuInfo();intro();requestAnimationFrame(loop);GPX.init();fitAll();if(document.fonts)document.fonts.ready.then(fitAll);{const mo=new MutationObserver(()=>requestAnimationFrame(fitAll));document.querySelectorAll("#menu,.ov,.story").forEach(e=>mo.observe(e,{attributes:true,attributeFilter:["class"]}));}
 }
 </script>
 </body>
